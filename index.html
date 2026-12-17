@@ -302,6 +302,7 @@
         const CERT_YEAR = 2570;
         let confirmModalInstance = null;
         let currentUserName = '';
+        let isSubmitting = false;
 
         function initUserBadge() {
             const name = localStorage.getItem(STORAGE_NAME) || '';
@@ -337,6 +338,7 @@
                 document.getElementById('saveButton').disabled = false;
             }).catch(() => {
                 document.getElementById('startNumber').value = 1;
+                document.getElementById('saveButton').disabled = false;
             });
         }
 
@@ -352,48 +354,60 @@
         }
 
         function checkNumberValid() {
-            const startNum = parseInt(document.getElementById('startNumber').value);
-            const endNum = parseInt(document.getElementById('endNumber').value);
+            const startNum = parseInt(document.getElementById('startNumber').value, 10);
+            const endNum = parseInt(document.getElementById('endNumber').value, 10);
             const msg = document.getElementById('endNumberMessage');
             const btn = document.getElementById('saveButton');
 
             msg.textContent = "";
-            btn.disabled = true;
+            document.getElementById('endNumber').classList.remove('is-invalid');
 
-            if (!endNum) return;
+            if (!endNum || isNaN(endNum)) {
+                btn.disabled = false;
+                return;
+            }
             if (endNum < startNum) {
                 msg.textContent = "❌ เลขสิ้นสุดต้องไม่น้อยกว่าเลขเริ่มต้น";
+                document.getElementById('endNumber').classList.add('is-invalid');
                 return;
             }
 
             post({ action: "checkDuplicate", startNum, endNum }).then(r => {
-                if (r.status === "error") {
+                if (r && r.status === "error") {
                     msg.textContent = "❌ ช่วงเลขนี้มีการใช้งานไปแล้ว";
+                    document.getElementById('endNumber').classList.add('is-invalid');
                 } else {
-                    btn.disabled = false;
+                    msg.textContent = "";
+                    document.getElementById('endNumber').classList.remove('is-invalid');
                 }
+                btn.disabled = false;
+            }).catch(() => {
+                btn.disabled = false;
             });
         }
 
         // เมื่อกดปุ่ม "ยืนยันขอเลขเกียรติบัตร" -> ตรวจข้อมูลและเปิด Modal ยืนยันก่อนบันทึก
-        document.getElementById('dataForm').addEventListener("submit", e => {
+        document.getElementById('dataForm').addEventListener("submit", async e => {
             e.preventDefault();
+            if (isSubmitting) return;
 
-            const startVal = parseInt(document.getElementById('startNumber').value);
-            const endVal = parseInt(document.getElementById('endNumber').value);
+            const startVal = parseInt(document.getElementById('startNumber').value, 10);
+            const endVal = parseInt(document.getElementById('endNumber').value, 10);
             const endMsg = document.getElementById('endNumberMessage');
+            const endInput = document.getElementById('endNumber');
 
             let isEndValid = true;
-            if (!endVal) {
+            if (!endVal || isNaN(endVal)) {
                 endMsg.textContent = "❌ กรุณาระบุเลขที่สิ้นสุด";
-                document.getElementById('endNumber').classList.add('is-invalid');
+                endInput.classList.add('is-invalid');
                 isEndValid = false;
             } else if (endVal < startVal) {
                 endMsg.textContent = "❌ เลขสิ้นสุดต้องไม่น้อยกว่าเลขเริ่มต้น";
-                document.getElementById('endNumber').classList.add('is-invalid');
+                endInput.classList.add('is-invalid');
                 isEndValid = false;
             } else {
-                document.getElementById('endNumber').classList.remove('is-invalid');
+                endMsg.textContent = "";
+                endInput.classList.remove('is-invalid');
             }
 
             const v1 = validateTextField(document.getElementById('dateField'), document.getElementById('dateMessage'), "วันที่");
@@ -401,6 +415,17 @@
             const v3 = validateTextField(document.getElementById('owner'), document.getElementById('ownerMessage'), "ผู้รับผิดชอบ");
 
             if (!isEndValid || !v1 || !v2 || !v3) return;
+
+            try {
+                const dupCheck = await post({ action: "checkDuplicate", startNum: startVal, endNum: endVal });
+                if (dupCheck && dupCheck.status === "error") {
+                    endMsg.textContent = "❌ ช่วงเลขนี้มีการใช้งานไปแล้ว";
+                    endInput.classList.add('is-invalid');
+                    return;
+                }
+            } catch (err) {
+                // หากเช็กซ้ำไม่สำเร็จ ให้ยังเปิด Modal ตรวจสอบข้อมูลให้ผู้ใช้ยืนยันต่อได้
+            }
 
             const totalCount = endVal - startVal + 1;
             const startFullNo = `${CERT_PREFIX}${startVal}/${CERT_YEAR}`;
@@ -449,6 +474,8 @@
 
         // เมื่อกดปุ่ม "ยืนยันออกเลข" ใน Modal
         document.getElementById('confirmSaveBtn').addEventListener("click", async () => {
+            if (isSubmitting) return;
+            isSubmitting = true;
             if (confirmModalInstance) confirmModalInstance.hide();
 
             const status = document.getElementById('statusMessage');
@@ -475,6 +502,7 @@
                     status.textContent = r.message;
                     status.className = "error-status";
                     btn.disabled = false;
+                    isSubmitting = false;
                     return;
                 }
 
@@ -492,6 +520,8 @@
                 status.textContent = "❌ ข้อผิดพลาดทางเทคนิค กรุณาลองใหม่อีกครั้ง";
                 status.className = "error-status";
                 btn.disabled = false;
+            } finally {
+                isSubmitting = false;
             }
         });
 
