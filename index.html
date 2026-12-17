@@ -332,12 +332,18 @@
             return response.json();
         }
 
-        function updateStartNumber() {
+        function updateStartNumber(silent = false) {
+            if (!silent) {
+                document.getElementById('saveButton').disabled = true;
+            }
             post({ action: "getLastEndNumber" }).then(last => {
-                document.getElementById('startNumber').value = (last || 0) + 1;
+                const nextNum = (parseInt(last, 10) || 0) + 1;
+                document.getElementById('startNumber').value = nextNum;
                 document.getElementById('saveButton').disabled = false;
             }).catch(() => {
-                document.getElementById('startNumber').value = 1;
+                if (!document.getElementById('startNumber').value) {
+                    document.getElementById('startNumber').value = 1;
+                }
                 document.getElementById('saveButton').disabled = false;
             });
         }
@@ -481,6 +487,7 @@
             const status = document.getElementById('statusMessage');
             const btn = document.getElementById('saveButton');
             const form = document.getElementById('dataForm');
+            const submittedEndNum = parseInt(document.getElementById('endNumber').value, 10);
 
             status.textContent = "⏳ กำลังบันทึกข้อมูล...";
             status.className = "loading-status";
@@ -512,7 +519,14 @@
                 
                 form.reset();
                 document.getElementById('endNumberMessage').textContent = "";
-                updateStartNumber();
+
+                // อัปเดตเลขที่เริ่มต้นถัดไปทันทีโดยไม่ต้องรอโหลดซ้ำ
+                if (!isNaN(submittedEndNum)) {
+                    document.getElementById('startNumber').value = submittedEndNum + 1;
+                }
+                btn.disabled = false;
+                updateStartNumber(true);
+
                 status.textContent = "✅ เรียบร้อย!";
                 status.className = "success-status";
                 setTimeout(() => { status.style.display = "none"; }, 3000);
