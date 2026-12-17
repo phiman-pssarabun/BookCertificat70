@@ -131,7 +131,7 @@
             transform: translateY(-2px);
             box-shadow: 0 8px 20px rgba(26, 82, 118, 0.3);
         }
-        #saveButton:disabled { opacity: 0.6; filter: grayscale(0.5); }
+        #saveButton:disabled { opacity: 0.75; filter: grayscale(0.25); }
 
         /* --- สถานะ --- */
         #statusMessage {
@@ -300,9 +300,21 @@
         const STORAGE_ROLE = 'ps_sarabun_user_role';
         const CERT_PREFIX = 'เกียรติบัตร พส. เลขที่ ';
         const CERT_YEAR = 2570;
+        const DEFAULT_BTN_HTML = '<i class="fa-solid fa-file-signature me-2"></i> ออกเลขเกียรติบัตร';
         let confirmModalInstance = null;
         let currentUserName = '';
         let isSubmitting = false;
+        let isChecking = false;
+
+        function setSubmitButtonLoading(loading, text = 'กำลังตรวจสอบ...') {
+            const btn = document.getElementById('saveButton');
+            btn.disabled = loading;
+            if (loading) {
+                btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>${text}`;
+            } else {
+                btn.innerHTML = DEFAULT_BTN_HTML;
+            }
+        }
 
         function initUserBadge() {
             const name = localStorage.getItem(STORAGE_NAME) || '';
@@ -339,12 +351,16 @@
             post({ action: "getLastEndNumber" }).then(last => {
                 const nextNum = (parseInt(last, 10) || 0) + 1;
                 document.getElementById('startNumber').value = nextNum;
-                document.getElementById('saveButton').disabled = false;
+                if (!isSubmitting && !isChecking) {
+                    document.getElementById('saveButton').disabled = false;
+                }
             }).catch(() => {
                 if (!document.getElementById('startNumber').value) {
                     document.getElementById('startNumber').value = 1;
                 }
-                document.getElementById('saveButton').disabled = false;
+                if (!isSubmitting && !isChecking) {
+                    document.getElementById('saveButton').disabled = false;
+                }
             });
         }
 
@@ -369,7 +385,7 @@
             document.getElementById('endNumber').classList.remove('is-invalid');
 
             if (!endNum || isNaN(endNum)) {
-                btn.disabled = false;
+                if (!isSubmitting && !isChecking) btn.disabled = false;
                 return;
             }
             if (endNum < startNum) {
@@ -386,16 +402,16 @@
                     msg.textContent = "";
                     document.getElementById('endNumber').classList.remove('is-invalid');
                 }
-                btn.disabled = false;
+                if (!isSubmitting && !isChecking) btn.disabled = false;
             }).catch(() => {
-                btn.disabled = false;
+                if (!isSubmitting && !isChecking) btn.disabled = false;
             });
         }
 
         // เมื่อกดปุ่ม "ออกเลขเกียรติบัตร" -> ตรวจข้อมูลและเปิด Modal ยืนยันก่อนบันทึก
         document.getElementById('dataForm').addEventListener("submit", async e => {
             e.preventDefault();
-            if (isSubmitting) return;
+            if (isSubmitting || isChecking) return;
 
             const startVal = parseInt(document.getElementById('startNumber').value, 10);
             const endVal = parseInt(document.getElementById('endNumber').value, 10);
@@ -422,60 +438,70 @@
 
             if (!isEndValid || !v1 || !v2 || !v3) return;
 
+            isChecking = true;
+            setSubmitButtonLoading(true, 'กำลังตรวจสอบ...');
+
             try {
-                const dupCheck = await post({ action: "checkDuplicate", startNum: startVal, endNum: endVal });
-                if (dupCheck && dupCheck.status === "error") {
-                    endMsg.textContent = "❌ ช่วงเลขนี้มีการใช้งานไปแล้ว";
-                    endInput.classList.add('is-invalid');
-                    return;
+                try {
+                    const dupCheck = await post({ action: "checkDuplicate", startNum: startVal, endNum: endVal });
+                    if (dupCheck && dupCheck.status === "error") {
+                        endMsg.textContent = "❌ ช่วงเลขนี้มีการใช้งานไปแล้ว";
+                        endInput.classList.add('is-invalid');
+                        return;
+                    }
+                } catch (err) {
+                    // หากเช็กซ้ำไม่สำเร็จ ให้ยังเปิด Modal ตรวจสอบข้อมูลให้ผู้ใช้ยืนยันต่อได้
                 }
-            } catch (err) {
-                // หากเช็กซ้ำไม่สำเร็จ ให้ยังเปิด Modal ตรวจสอบข้อมูลให้ผู้ใช้ยืนยันต่อได้
+
+                const totalCount = endVal - startVal + 1;
+                const startFullNo = `${CERT_PREFIX}${startVal}/${CERT_YEAR}`;
+                const endFullNo = `${CERT_PREFIX}${endVal}/${CERT_YEAR}`;
+                const dateText = document.getElementById('dateField').value.trim();
+                const projectText = document.getElementById('project').value.trim();
+                const ownerText = document.getElementById('owner').value.trim();
+
+                document.getElementById('confirmDetails').innerHTML = `
+                    <div class="confirm-row">
+                        <span class="confirm-label">เลขที่เริ่มต้น</span>
+                        <span class="confirm-value text-primary">${escapeHtml(startFullNo)}</span>
+                    </div>
+                    <div class="confirm-row">
+                        <span class="confirm-label">เลขที่สิ้นสุด</span>
+                        <span class="confirm-value text-primary">${escapeHtml(endFullNo)}</span>
+                    </div>
+                    <div class="confirm-row">
+                        <span class="confirm-label">จำนวนทั้งหมด</span>
+                        <span class="confirm-value text-success">${totalCount} ฉบับ</span>
+                    </div>
+                    <div class="confirm-row">
+                        <span class="confirm-label">ให้ไว้ ณ วันที่</span>
+                        <span class="confirm-value">${escapeHtml(dateText)}</span>
+                    </div>
+                    <div class="confirm-row">
+                        <span class="confirm-label">โครงการ/กิจกรรม</span>
+                        <span class="confirm-value">${escapeHtml(projectText)}</span>
+                    </div>
+                    <div class="confirm-row">
+                        <span class="confirm-label">ผู้รับผิดชอบ</span>
+                        <span class="confirm-value">${escapeHtml(ownerText)}</span>
+                    </div>
+                    ${currentUserName ? `
+                    <div class="confirm-row">
+                        <span class="confirm-label">ผู้ทำรายการ</span>
+                        <span class="confirm-value">${escapeHtml(currentUserName)}</span>
+                    </div>` : ''}
+                `;
+
+                if (!confirmModalInstance) {
+                    confirmModalInstance = new bootstrap.Modal(document.getElementById('confirmModal'));
+                }
+                confirmModalInstance.show();
+            } finally {
+                isChecking = false;
+                if (!isSubmitting) {
+                    setSubmitButtonLoading(false);
+                }
             }
-
-            const totalCount = endVal - startVal + 1;
-            const startFullNo = `${CERT_PREFIX}${startVal}/${CERT_YEAR}`;
-            const endFullNo = `${CERT_PREFIX}${endVal}/${CERT_YEAR}`;
-            const dateText = document.getElementById('dateField').value.trim();
-            const projectText = document.getElementById('project').value.trim();
-            const ownerText = document.getElementById('owner').value.trim();
-
-            document.getElementById('confirmDetails').innerHTML = `
-                <div class="confirm-row">
-                    <span class="confirm-label">เลขที่เริ่มต้น</span>
-                    <span class="confirm-value text-primary">${escapeHtml(startFullNo)}</span>
-                </div>
-                <div class="confirm-row">
-                    <span class="confirm-label">เลขที่สิ้นสุด</span>
-                    <span class="confirm-value text-primary">${escapeHtml(endFullNo)}</span>
-                </div>
-                <div class="confirm-row">
-                    <span class="confirm-label">จำนวนทั้งหมด</span>
-                    <span class="confirm-value text-success">${totalCount} ฉบับ</span>
-                </div>
-                <div class="confirm-row">
-                    <span class="confirm-label">ให้ไว้ ณ วันที่</span>
-                    <span class="confirm-value">${escapeHtml(dateText)}</span>
-                </div>
-                <div class="confirm-row">
-                    <span class="confirm-label">โครงการ/กิจกรรม</span>
-                    <span class="confirm-value">${escapeHtml(projectText)}</span>
-                </div>
-                <div class="confirm-row">
-                    <span class="confirm-label">ผู้รับผิดชอบ</span>
-                    <span class="confirm-value">${escapeHtml(ownerText)}</span>
-                </div>
-                ${currentUserName ? `
-                <div class="confirm-row">
-                    <span class="confirm-label">ผู้ทำรายการ</span>
-                    <span class="confirm-value">${escapeHtml(currentUserName)}</span>
-                </div>` : ''}
-            `;
-
-            if (!confirmModalInstance) {
-                confirmModalInstance = new bootstrap.Modal(document.getElementById('confirmModal'));
-            }
-            confirmModalInstance.show();
         });
 
         // เมื่อกดปุ่ม "ยืนยันออกเลข" ใน Modal
@@ -485,14 +511,13 @@
             if (confirmModalInstance) confirmModalInstance.hide();
 
             const status = document.getElementById('statusMessage');
-            const btn = document.getElementById('saveButton');
             const form = document.getElementById('dataForm');
             const submittedEndNum = parseInt(document.getElementById('endNumber').value, 10);
 
             status.textContent = "⏳ กำลังบันทึกข้อมูล...";
             status.className = "loading-status";
             status.style.display = "block";
-            btn.disabled = true;
+            setSubmitButtonLoading(true, 'กำลังบันทึกข้อมูล...');
 
             try {
                 const r = await post({
@@ -508,7 +533,7 @@
                 if (r.status === "error") {
                     status.textContent = r.message;
                     status.className = "error-status";
-                    btn.disabled = false;
+                    setSubmitButtonLoading(false);
                     isSubmitting = false;
                     return;
                 }
@@ -524,7 +549,7 @@
                 if (!isNaN(submittedEndNum)) {
                     document.getElementById('startNumber').value = submittedEndNum + 1;
                 }
-                btn.disabled = false;
+                setSubmitButtonLoading(false);
                 updateStartNumber(true);
 
                 status.textContent = "✅ เรียบร้อย!";
@@ -533,7 +558,7 @@
             } catch (err) {
                 status.textContent = "❌ ข้อผิดพลาดทางเทคนิค กรุณาลองใหม่อีกครั้ง";
                 status.className = "error-status";
-                btn.disabled = false;
+                setSubmitButtonLoading(false);
             } finally {
                 isSubmitting = false;
             }
