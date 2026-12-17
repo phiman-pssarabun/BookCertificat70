@@ -245,7 +245,7 @@
                 คลิกดูตัวอย่างการพิมพ์
             </a>
         </div>
-        <div>© 2026 งานสารบรรณ โรงเรียนพิมานพิทยาสรรค์</div>
+        <div>@2027 งานสารบรรณ โรงเรียนพิมานพิทยาสรรค์</div>
     </footer>
 
     <!-- Modal ตรวจสอบความถูกต้องก่อนยืนยันการออกเลข -->
@@ -298,6 +298,8 @@
 
         const STORAGE_NAME = 'ps_sarabun_user_name';
         const STORAGE_ROLE = 'ps_sarabun_user_role';
+        const CERT_PREFIX = 'เกียรติบัตร พส. เลขที่ ';
+        const CERT_YEAR = 2570;
         let confirmModalInstance = null;
         let currentUserName = '';
 
@@ -401,6 +403,8 @@
             if (!isEndValid || !v1 || !v2 || !v3) return;
 
             const totalCount = endVal - startVal + 1;
+            const startFullNo = `${CERT_PREFIX}${startVal}/${CERT_YEAR}`;
+            const endFullNo = `${CERT_PREFIX}${endVal}/${CERT_YEAR}`;
             const dateText = document.getElementById('dateField').value.trim();
             const projectText = document.getElementById('project').value.trim();
             const ownerText = document.getElementById('owner').value.trim();
@@ -408,11 +412,11 @@
             document.getElementById('confirmDetails').innerHTML = `
                 <div class="confirm-row">
                     <span class="confirm-label">เลขที่เริ่มต้น</span>
-                    <span class="confirm-value text-primary">พส. ${startVal}/2570</span>
+                    <span class="confirm-value text-primary">${escapeHtml(startFullNo)}</span>
                 </div>
                 <div class="confirm-row">
                     <span class="confirm-label">เลขที่สิ้นสุด</span>
-                    <span class="confirm-value text-primary">พส. ${endVal}/2570</span>
+                    <span class="confirm-value text-primary">${escapeHtml(endFullNo)}</span>
                 </div>
                 <div class="confirm-row">
                     <span class="confirm-label">จำนวนทั้งหมด</span>
