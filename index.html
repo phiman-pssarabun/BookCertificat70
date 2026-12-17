@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ทะเบียนคุมเกียรติบัตร ประจำปี 2570 - โรงเรียนพิมานพิทยาสรรค์</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #1a5276; /* สีน้ำเงินเข้ม PS-Sarabun */
+            --bg: #f8fafc;
+            --main-gradient: linear-gradient(135deg, #1a5276, #2980b9);
+        }
+
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: var(--bg);
+            color: #334155;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Header --- */
+        .app-header {
+            background: #ffffff;
+            text-align: center;
+            border-bottom: 4px solid var(--primary);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .user-badge {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            background: #e0f2fe;
+            color: var(--primary);
+            padding: 3px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        /* มือถือ */
+        @media (max-width: 1023px) {
+            .app-header { padding: 8px 10px 4px 10px; }
+            .school-logo { height: 40px; margin-bottom: 2px; }
+            .app-title { font-size: 1.2rem; line-height: 1.1; color: var(--primary); font-weight: 700; margin: 0; }
+            .app-subtitle { font-size: 0.75rem; margin-top: 2px; margin-bottom: 5px; font-weight: 600; color: #475569; }
+        }
+
+        /* คอมพิวเตอร์ */
+        @media (min-width: 1024px) {
+            .app-header { padding: 10px 20px 6px 20px; } 
+            .school-logo { height: 55px; margin-bottom: 5px; }
+            .app-title { font-size: 1.8rem; font-weight: 700; color: var(--primary); margin: 0; }
+            .app-subtitle { font-size: 0.95rem; margin-top: 2px; margin-bottom: 5px; color: #475569; }
+        }
+
+        /* --- เนื้อหาหลัก --- */
+        .container { flex: 1; max-width: 900px; margin-top: 30px; margin-bottom: 50px; }
+
+        .card-system {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            background: white;
+            padding: 30px;
+            border-top: 6px solid var(--primary);
+        }
+
+        .form-label { font-weight: 600; color: var(--primary); font-size: 0.95rem; margin-bottom: 8px; }
+        
+        .input-group-text { background-color: #f1f5f9; border-color: #e2e8f0; color: #64748b; font-weight: 600; }
+        .form-control { border-radius: 10px; padding: 10px 15px; border-color: #e2e8f0; }
+        .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 0.25rem rgba(26, 82, 118, 0.1); }
+
+        .year-badge {
+            background: var(--main-gradient);
+            color: white;
+            padding: 4px 15px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        /* --- กล่องสรุปข้อมูลใน Confirm Modal --- */
+        .confirm-summary {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px;
+            text-align: left;
+            font-size: 0.93rem;
+        }
+        .confirm-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 6px 0;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+        .confirm-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .confirm-label { color: #64748b; font-weight: 500; white-space: nowrap; }
+        .confirm-value { color: #0f172a; font-weight: 600; text-align: right; word-break: break-word; }
+
+        /* --- ปุ่มกด --- */
+        #saveButton {
+            background: var(--main-gradient);
+            border: none;
+            border-radius: 12px;
+            padding: 14px 40px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: white;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        #saveButton:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(26, 82, 118, 0.3);
+        }
+        #saveButton:disabled { opacity: 0.6; filter: grayscale(0.5); }
+
+        /* --- สถานะ --- */
+        #statusMessage {
+            display: none; padding: 12px; border-radius: 10px; font-weight: 500; margin-top: 20px; text-align: center;
+        }
+        .loading-status { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+        .success-status { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .error-status { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+
+        footer {
+            background: #ffffff;
+            padding: 25px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            text-align: center;
+        }
+        footer a { color: var(--primary); text-decoration: none; font-weight: 700; }
+
+        @media (max-width: 576px) {
+            .card-system { padding: 20px; }
+            .container { margin-top: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <img src="https://raw.githubusercontent.com/joodami/school-assets/main/logo.png" alt="Logo" class="school-logo">
+        <h1 class="app-title">PS-Sarabun</h1>
+        <p class="app-subtitle">ระบบออกเลขเกียรติบัตร โรงเรียนพิมานพิทยาสรรค์</p>
+        <div id="userBadge" class="user-badge">
+            <i class="fas fa-user-check"></i>
+            <span id="displayUserName">ผู้ใช้งาน</span>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12">
+                <div class="card-system">
+                    <div class="text-center">
+                        <span class="year-badge"><i class="bi bi-calendar-check me-2"></i>ประจำปี 2570</span>
+                    </div>
+
+                    <form id="dataForm" novalidate>
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label">เลขที่เริ่มต้น</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">พส.</span>
+                                    <input type="number" id="startNumber" class="form-control fw-bold text-primary" style="background-color: #f8fafc;" readonly>
+                                    <span class="input-group-text">/2570</span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">เลขที่สิ้นสุด <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">พส.</span>
+                                    <input type="number" id="endNumber" class="form-control fw-bold" placeholder="ระบุเลขสุดท้าย" required>
+                                    <span class="input-group-text">/2570</span>
+                                </div>
+                                <div id="endNumberMessage" class="form-text text-danger small"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">ให้ไว้ ณ วันที่ <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
+                                    <input type="text" id="dateField" class="form-control" placeholder="เช่น 23 เมษายน 2570">
+                                </div>
+                                <div id="dateMessage" class="form-text text-danger small"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">โครงการ/กิจกรรม <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-award"></i></span>
+                                    <input type="text" id="project" class="form-control" placeholder="ระบุชื่อโครงการ">
+                                </div>
+                                <div id="projectMessage" class="form-text text-danger small"></div>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">กลุ่มงาน/ผู้รับผิดชอบ <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+                                    <input type="text" id="owner" class="form-control" placeholder="ระบุชื่อผู้รับผิดชอบหรือกลุ่มงาน">
+                                </div>
+                                <div id="ownerMessage" class="form-text text-danger small"></div>
+                            </div>
+                        </div>
+
+                        <div class="mt-5">
+                            <button type="submit" id="saveButton" class="btn">
+                                <i class="fa-solid fa-file-signature me-2"></i> ยืนยันขอเลขเกียรติบัตร
+                            </button>
+                            <div id="statusMessage"></div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="mb-2">
+            <i class="bi bi-info-circle me-1"></i> <strong>ข้อมูลเพิ่มเติม:</strong> 
+            <a href="https://drive.google.com/file/d/1WB3zFU1dguF6Td0H3lWmoiZQnQ-PxipM/view?usp=sharing" target="_blank">
+                คลิกดูตัวอย่างการพิมพ์
+            </a>
+        </div>
+        <div>© 2026 งานสารบรรณ โรงเรียนพิมานพิทยาสรรค์</div>
+    </footer>
+
+    <!-- Modal ตรวจสอบความถูกต้องก่อนยืนยันการออกเลข -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0" style="border-radius: 20px; overflow: hidden;">
+                <div class="modal-header text-white border-0" style="background: var(--main-gradient);">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-shield-check me-2"></i>ตรวจสอบข้อมูลก่อนออกเลข
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-center text-muted small mb-3">
+                        กรุณาตรวจสอบรายละเอียดด้านล่างให้ถูกต้องก่อนยืนยันการบันทึก
+                    </p>
+                    <div id="confirmDetails" class="confirm-summary"></div>
+                </div>
+                <div class="modal-footer border-0 d-flex gap-2">
+                    <button type="button" class="btn btn-light flex-fill fw-semibold" data-bs-dismiss="modal" style="border-radius: 12px; border: 1px solid #cbd5e1;">
+                        <i class="bi bi-pencil-square me-1"></i> แก้ไขข้อมูล
+                    </button>
+                    <button type="button" id="confirmSaveBtn" class="btn text-white flex-fill fw-semibold" style="background: var(--main-gradient); border: none; border-radius: 12px;">
+                        <i class="bi bi-check2-circle me-1"></i> ยืนยันออกเลข
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal แสดงผลลัพธ์เมื่อบันทึกสำเร็จ -->
+    <div class="modal fade" id="resultModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0" style="border-radius: 20px; overflow: hidden;">
+                <div class="modal-header text-white border-0" style="background: var(--main-gradient);">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-check-circle-fill me-2"></i> ดำเนินการสำเร็จ</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 text-center" id="resultMessage"></div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary w-100" data-bs-dismiss="modal" style="border-radius: 12px;">ปิดหน้าต่าง</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbz4JhrF7tDhCe0kngQjJ-mEP3dEY31HdBtD6JPXDtnjcjaTOLIZaqbVOgjz10T5AASg/exec";
+
+        const STORAGE_NAME = 'ps_sarabun_user_name';
+        const STORAGE_ROLE = 'ps_sarabun_user_role';
+        let confirmModalInstance = null;
+        let currentUserName = '';
+
+        function initUserBadge() {
+            const name = localStorage.getItem(STORAGE_NAME) || '';
+            const role = localStorage.getItem(STORAGE_ROLE) || 'user';
+            const badge = document.getElementById('userBadge');
+            const label = document.getElementById('displayUserName');
+
+            if (name) {
+                currentUserName = name;
+                label.textContent = role === 'admin' ? `${name} (แอดมิน)` : name;
+                badge.style.display = 'inline-flex';
+            } else {
+                currentUserName = '';
+                badge.style.display = 'none';
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        async function post(data) {
+            const params = new URLSearchParams(data);
+            const response = await fetch(GAS_URL, { method: "POST", body: params });
+            return response.json();
+        }
+
+        function updateStartNumber() {
+            post({ action: "getLastEndNumber" }).then(last => {
+                document.getElementById('startNumber').value = (last || 0) + 1;
+                document.getElementById('saveButton').disabled = false;
+            }).catch(() => {
+                document.getElementById('startNumber').value = 1;
+            });
+        }
+
+        function validateTextField(input, messageEl, text) {
+            if (!input.value.trim()) {
+                messageEl.textContent = `❌ กรุณากรอก${text}`;
+                input.classList.add('is-invalid');
+                return false;
+            }
+            messageEl.textContent = "";
+            input.classList.remove('is-invalid');
+            return true;
+        }
+
+        function checkNumberValid() {
+            const startNum = parseInt(document.getElementById('startNumber').value);
+            const endNum = parseInt(document.getElementById('endNumber').value);
+            const msg = document.getElementById('endNumberMessage');
+            const btn = document.getElementById('saveButton');
+
+            msg.textContent = "";
+            btn.disabled = true;
+
+            if (!endNum) return;
+            if (endNum < startNum) {
+                msg.textContent = "❌ เลขสิ้นสุดต้องไม่น้อยกว่าเลขเริ่มต้น";
+                return;
+            }
+
+            post({ action: "checkDuplicate", startNum, endNum }).then(r => {
+                if (r.status === "error") {
+                    msg.textContent = "❌ ช่วงเลขนี้มีการใช้งานไปแล้ว";
+                } else {
+                    btn.disabled = false;
+                }
+            });
+        }
+
+        // เมื่อกดปุ่ม "ยืนยันขอเลขเกียรติบัตร" -> ตรวจข้อมูลและเปิด Modal ยืนยันก่อนบันทึก
+        document.getElementById('dataForm').addEventListener("submit", e => {
+            e.preventDefault();
+
+            const startVal = parseInt(document.getElementById('startNumber').value);
+            const endVal = parseInt(document.getElementById('endNumber').value);
+            const endMsg = document.getElementById('endNumberMessage');
+
+            let isEndValid = true;
+            if (!endVal) {
+                endMsg.textContent = "❌ กรุณาระบุเลขที่สิ้นสุด";
+                document.getElementById('endNumber').classList.add('is-invalid');
+                isEndValid = false;
+            } else if (endVal < startVal) {
+                endMsg.textContent = "❌ เลขสิ้นสุดต้องไม่น้อยกว่าเลขเริ่มต้น";
+                document.getElementById('endNumber').classList.add('is-invalid');
+                isEndValid = false;
+            } else {
+                document.getElementById('endNumber').classList.remove('is-invalid');
+            }
+
+            const v1 = validateTextField(document.getElementById('dateField'), document.getElementById('dateMessage'), "วันที่");
+            const v2 = validateTextField(document.getElementById('project'), document.getElementById('projectMessage'), "โครงการ");
+            const v3 = validateTextField(document.getElementById('owner'), document.getElementById('ownerMessage'), "ผู้รับผิดชอบ");
+
+            if (!isEndValid || !v1 || !v2 || !v3) return;
+
+            const totalCount = endVal - startVal + 1;
+            const dateText = document.getElementById('dateField').value.trim();
+            const projectText = document.getElementById('project').value.trim();
+            const ownerText = document.getElementById('owner').value.trim();
+
+            document.getElementById('confirmDetails').innerHTML = `
+                <div class="confirm-row">
+                    <span class="confirm-label">เลขที่เริ่มต้น</span>
+                    <span class="confirm-value text-primary">พส. ${startVal}/2570</span>
+                </div>
+                <div class="confirm-row">
+                    <span class="confirm-label">เลขที่สิ้นสุด</span>
+                    <span class="confirm-value text-primary">พส. ${endVal}/2570</span>
+                </div>
+                <div class="confirm-row">
+                    <span class="confirm-label">จำนวนทั้งหมด</span>
+                    <span class="confirm-value text-success">${totalCount} ฉบับ</span>
+                </div>
+                <div class="confirm-row">
+                    <span class="confirm-label">ให้ไว้ ณ วันที่</span>
+                    <span class="confirm-value">${escapeHtml(dateText)}</span>
+                </div>
+                <div class="confirm-row">
+                    <span class="confirm-label">โครงการ/กิจกรรม</span>
+                    <span class="confirm-value">${escapeHtml(projectText)}</span>
+                </div>
+                <div class="confirm-row">
+                    <span class="confirm-label">ผู้รับผิดชอบ</span>
+                    <span class="confirm-value">${escapeHtml(ownerText)}</span>
+                </div>
+                ${currentUserName ? `
+                <div class="confirm-row">
+                    <span class="confirm-label">ผู้ทำรายการ</span>
+                    <span class="confirm-value">${escapeHtml(currentUserName)}</span>
+                </div>` : ''}
+            `;
+
+            if (!confirmModalInstance) {
+                confirmModalInstance = new bootstrap.Modal(document.getElementById('confirmModal'));
+            }
+            confirmModalInstance.show();
+        });
+
+        // เมื่อกดปุ่ม "ยืนยันออกเลข" ใน Modal
+        document.getElementById('confirmSaveBtn').addEventListener("click", async () => {
+            if (confirmModalInstance) confirmModalInstance.hide();
+
+            const status = document.getElementById('statusMessage');
+            const btn = document.getElementById('saveButton');
+            const form = document.getElementById('dataForm');
+
+            status.textContent = "⏳ กำลังบันทึกข้อมูล...";
+            status.className = "loading-status";
+            status.style.display = "block";
+            btn.disabled = true;
+
+            try {
+                const r = await post({
+                    action: "saveData",
+                    "เลขที่เริ่มต้น": document.getElementById('startNumber').value,
+                    "เลขที่สิ้นสุด": document.getElementById('endNumber').value,
+                    "ให้ไว้ ณ วันที่": document.getElementById('dateField').value.trim(),
+                    "โครงการ/กิจกรรม": document.getElementById('project').value.trim(),
+                    "ผู้รับผิดชอบ": document.getElementById('owner').value.trim(),
+                    "ผู้ทำรายการ": currentUserName
+                });
+
+                if (r.status === "error") {
+                    status.textContent = r.message;
+                    status.className = "error-status";
+                    btn.disabled = false;
+                    return;
+                }
+
+                document.getElementById('resultMessage').innerHTML =
+                    `<h5 class="text-primary fw-bold mb-2">ออกเลขเกียรติบัตรสำเร็จ!</h5><p>${r.message}</p>`;
+                new bootstrap.Modal(document.getElementById('resultModal')).show();
+                
+                form.reset();
+                document.getElementById('endNumberMessage').textContent = "";
+                updateStartNumber();
+                status.textContent = "✅ เรียบร้อย!";
+                status.className = "success-status";
+                setTimeout(() => { status.style.display = "none"; }, 3000);
+            } catch (err) {
+                status.textContent = "❌ ข้อผิดพลาดทางเทคนิค กรุณาลองใหม่อีกครั้ง";
+                status.className = "error-status";
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('endNumber').addEventListener("input", checkNumberValid);
+        window.addEventListener("DOMContentLoaded", () => {
+            initUserBadge();
+            updateStartNumber();
+        });
+    </script>
+</body>
+</html>
