@@ -511,13 +511,14 @@
             if (confirmModalInstance) confirmModalInstance.hide();
 
             const status = document.getElementById('statusMessage');
+            const btn = document.getElementById('saveButton');
             const form = document.getElementById('dataForm');
             const submittedEndNum = parseInt(document.getElementById('endNumber').value, 10);
 
             status.textContent = "⏳ กำลังบันทึกข้อมูล...";
             status.className = "loading-status";
             status.style.display = "block";
-            setSubmitButtonLoading(true, 'กำลังบันทึกข้อมูล...');
+            btn.disabled = true;
 
             try {
                 const r = await post({
@@ -533,7 +534,7 @@
                 if (r.status === "error") {
                     status.textContent = r.message;
                     status.className = "error-status";
-                    setSubmitButtonLoading(false);
+                    btn.disabled = false;
                     isSubmitting = false;
                     return;
                 }
@@ -549,7 +550,7 @@
                 if (!isNaN(submittedEndNum)) {
                     document.getElementById('startNumber').value = submittedEndNum + 1;
                 }
-                setSubmitButtonLoading(false);
+                btn.disabled = false;
                 updateStartNumber(true);
 
                 status.textContent = "✅ เรียบร้อย!";
@@ -558,7 +559,7 @@
             } catch (err) {
                 status.textContent = "❌ ข้อผิดพลาดทางเทคนิค กรุณาลองใหม่อีกครั้ง";
                 status.className = "error-status";
-                setSubmitButtonLoading(false);
+                btn.disabled = false;
             } finally {
                 isSubmitting = false;
             }
