@@ -228,7 +228,7 @@
 
                         <div class="mt-5">
                             <button type="submit" id="saveButton" class="btn">
-                                <i class="fa-solid fa-file-signature me-2"></i> ยืนยันขอเลขเกียรติบัตร
+                                <i class="fa-solid fa-file-signature me-2"></i> ออกเลขเกียรติบัตร
                             </button>
                             <div id="statusMessage"></div>
                         </div>
@@ -392,7 +392,7 @@
             });
         }
 
-        // เมื่อกดปุ่ม "ยืนยันขอเลขเกียรติบัตร" -> ตรวจข้อมูลและเปิด Modal ยืนยันก่อนบันทึก
+        // เมื่อกดปุ่ม "ออกเลขเกียรติบัตร" -> ตรวจข้อมูลและเปิด Modal ยืนยันก่อนบันทึก
         document.getElementById('dataForm').addEventListener("submit", async e => {
             e.preventDefault();
             if (isSubmitting) return;
