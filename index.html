@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>ทะเบียนคุมเกียรติบัตร ประจำปี 2570 - โรงเรียนพิมานพิทยาสรรค์</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -114,6 +114,40 @@
         .confirm-row:last-child { border-bottom: none; padding-bottom: 0; }
         .confirm-label { color: #64748b; font-weight: 500; white-space: nowrap; }
         .confirm-value { color: #0f172a; font-weight: 600; text-align: right; word-break: break-word; }
+
+        /* --- ปรับ Modal ในมุมมองมือถือไม่ให้แท็บบาร์ด้านล่างบังปุ่ม --- */
+        @media (max-width: 767px) {
+            .modal {
+                padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+            }
+            .modal-dialog {
+                margin: 0.75rem auto calc(76px + env(safe-area-inset-bottom, 0px)) auto;
+                max-height: calc(100dvh - 96px - env(safe-area-inset-bottom, 0px));
+                display: flex;
+                align-items: center;
+            }
+            .modal-content {
+                max-height: calc(100dvh - 96px - env(safe-area-inset-bottom, 0px));
+                display: flex;
+                flex-direction: column;
+            }
+            .modal-body {
+                padding: 14px 16px !important;
+                overflow-y: auto;
+            }
+            .confirm-summary {
+                padding: 12px;
+                font-size: 0.86rem;
+            }
+            .confirm-row {
+                padding: 4px 0;
+            }
+            .modal-footer {
+                padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px)) 16px !important;
+                background: #ffffff;
+                flex-shrink: 0;
+            }
+        }
 
         /* --- ปุ่มกด --- */
         #saveButton {
